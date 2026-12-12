@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d0c">
+<title>SYNTH.CLAUDE BRIDGE</title>
+<link rel="stylesheet" href="/web/base.css">
+<style>
+  .path{font:12px/1.5 ui-monospace,Menlo,monospace;background:#060b0a;border:1px solid var(--line);border-radius:8px;padding:6px 8px;word-break:break-all;margin-top:4px}
+  label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+  .ev{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .ev code{font-size:12px;color:var(--text)}
+  pre{background:#060b0a;border:1px solid var(--line);border-radius:8px;padding:8px;font:11px/1.45 ui-monospace,monospace;max-height:200px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .log{font:12px/1.5 ui-monospace,monospace;max-height:200px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">S</div><div><h1>SYNTH.CLAUDE BRIDGE</h1><div class="sub" id="ver">loading…</div></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">live</span></div></div>
+
+  <div class="card" id="tokbar" style="display:none">
+    <b>Access token required.</b>
+    <div class="sub" style="margin:6px 0">Needed for changes (install profiles, send signal, settings).</div>
+    <input id="tokInput" placeholder="Paste token" autocomplete="off" style="margin-top:4px">
+    <button class="btn primary" id="tokSave" style="margin-top:8px;width:100%">Save token</button>
+  </div>
+
+  <div class="warn" id="doctorBar" style="margin-bottom:12px">Checking the environment…</div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:6px">Your paths (point Tasker and Claude here)</div>
+    <div><b>Import folder</b> (Tasker reads profiles here)<div class="path" id="pImport">—</div></div>
+    <div style="margin-top:8px"><b>Inbox folder</b> (phone → Claude instructions)<div class="path" id="pInbox">—</div></div>
+    <div style="margin-top:8px"><b>Broadcast prefix</b><div class="path" id="pPrefix">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Tasker profiles</div>
+    <div class="sub">Generate ready-to-import <code>.tsk.xml</code> profiles into your import folder, then import each in Tasker (⋮ → Import).</div>
+    <button class="btn primary" id="install" style="margin-top:10px;width:100%">⬇ Install / refresh Tasker profiles</button>
+    <div id="profiles" class="empty" style="margin-top:10px">—</div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Events (Claude → phone)</div>
+    <div id="events" class="empty">—</div>
+    <label>Send a test signal</label>
+    <div style="display:flex;gap:8px">
+      <select id="tEvent" style="flex:1"></select>
+      <input id="tMsg" placeholder="message (optional)" style="flex:2">
+    </div>
+    <button class="btn" id="send" style="margin-top:8px;width:100%">▶ Send test signal</button>
+    <div class="sub" style="margin-top:10px">In a Claude session, end a task with:</div>
+    <div class="path">claude-bridge notify DONE "fertig"</div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Inbox (phone → Claude)</div>
+    <div id="inbox" class="empty">—</div>
+    <button class="btn ghost" id="pull" style="margin-top:8px;width:100%">Pull &amp; archive next instruction</button>
+    <pre id="pullOut" style="display:none"></pre>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Recent signals</div>
+    <div id="log" class="empty log">—</div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-bottom:8px">Settings</div>
+    <label>Import folder</label><input id="cImport">
+    <label>Inbox folder</label><input id="cInbox">
+    <label>Broadcast prefix (dotted, ends with a dot)</label><input id="cPrefix">
+    <label>Spoken word on DONE</label><input id="cSpoken">
+    <label>Session label</label><input id="cSession">
+    <button class="btn" id="saveCfg" style="margin-top:12px;width:100%">Save settings</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+var $=function(s){return document.getElementById(s)};
+var TOKEN=null;try{TOKEN=localStorage.getItem('synth_claude_bridge_token')}catch(e){}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},3000)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+function hdr(){var h={'Content-Type':'application/json'};if(TOKEN)h['X-Synth-Token']=TOKEN;return h}
+function needTok(){if(!TOKEN){$('tokbar').style.display='block';toast('Token required');return true}return false}
+function api(p,o){return fetch(p,o).then(function(r){return r.json().then(function(j){return{status:r.status,body:j}})})}
+
+function doctor(){
+  fetch('/api/v1/doctor').then(function(r){return r.json()}).then(function(d){
+    var el=$('doctorBar');
+    if(d.ok){el.className='card';el.innerHTML='<b style="color:var(--green)">✓ Environment ready.</b> <span class="sub">am + shared storage available.</span>'}
+    else{el.className='warn';el.innerHTML='<b>⚠ Not ready.</b> '+(d.checks||[]).filter(function(c){return !c.ok}).map(function(c){return esc(c.name)+' — '+esc(c.hint)}).join(' · ')+' See docs/CLAUDE-TASKER-SETUP.md.'}
+  }).catch(function(){})
+}
+function refresh(){
+  fetch('/api/v1/status').then(function(r){return r.json()}).then(function(s){
+    $('dot').classList.remove('bad');$('liveTxt').textContent='live';$('ver').textContent='v'+(s.version||'?')+' · '+esc(s.config.sessionLabel);
+    var c=s.config;
+    $('pImport').textContent=c.importDir;$('pInbox').textContent=c.inboxDir;$('pPrefix').textContent=c.prefix;
+    if(!$('cImport').value){$('cImport').value=c.importDir;$('cInbox').value=c.inboxDir;$('cPrefix').value=c.prefix;$('cSpoken').value=c.spokenWord;$('cSession').value=c.sessionLabel}
+    var evs=s.events||[];
+    $('events').className=evs.length?'':'empty';
+    $('events').innerHTML=evs.map(function(e){return '<div class="ev"><div style="flex:1"><b>'+esc(e.event)+'</b> <span class="sub">'+esc(e.title)+(e.say?' · spoken':'')+'</span><div><code>'+esc(e.action)+'</code></div></div></div>'}).join('');
+    if(!$('tEvent').options.length)$('tEvent').innerHTML=evs.map(function(e){return '<option>'+esc(e.event)+'</option>'}).join('');
+    $('inbox').className=s.inbox.count?'':'empty';
+    $('inbox').textContent=s.inbox.exists?(s.inbox.count+' pending instruction(s)'):'Inbox folder not created yet.';
+    $('profiles').className=s.profiles.count?'':'empty';
+    $('profiles').textContent=s.profiles.count?(s.profiles.count+' profile(s) in import folder'):'No profiles installed yet.';
+  }).catch(function(){$('dot').classList.add('bad');$('liveTxt').textContent='offline'});
+  fetch('/api/v1/signals').then(function(r){return r.json()}).then(function(d){
+    var sg=(d&&d.signals)||[];
+    $('log').className=sg.length?'log':'empty log';
+    $('log').innerHTML=sg.length?sg.slice(0,15).map(function(x){return '<div>'+esc((x.ts||'').slice(11,19))+' '+(x.exitCode===0?'✓':'✗')+' '+esc(x.action)+(x.extras&&x.extras.msg?' — '+esc(x.extras.msg):'')+'</div>'}).join(''):'No signals yet.';
+  }).catch(function(){});
+}
+
+$('install').onclick=function(){if(needTok())return;api('/api/v1/profiles/install',{method:'POST',headers:hdr()}).then(function(r){
+  if(r.status===200){toast('Installed '+r.body.written.length+' profiles');$('profiles').className='';$('profiles').innerHTML='<div class="sub">Written to:</div><div class="path">'+esc(r.body.dir)+'</div>'+r.body.written.map(function(w){return '<div class="ev"><code>'+esc(w.filename)+'</code></div>'}).join('');refresh()}
+  else{toast(r.body.message||'Error');if(r.status===401)$('tokbar').style.display='block'}
+})};
+$('send').onclick=function(){if(needTok())return;api('/api/v1/notify',{method:'POST',headers:hdr(),body:JSON.stringify({event:$('tEvent').value,msg:$('tMsg').value})}).then(function(r){
+  toast(r.body.ok?'Signal sent ✓':(r.body.message||(r.body.signal&&r.body.signal.error)||'Failed'));refresh();
+})};
+$('pull').onclick=function(){if(needTok())return;api('/api/v1/inbox/pull',{method:'POST',headers:hdr()}).then(function(r){
+  if(r.body.empty){toast('Inbox empty');$('pullOut').style.display='none';return}
+  if(r.status===200){$('pullOut').style.display='block';$('pullOut').textContent='# '+r.body.file+' (archived)\n\n'+r.body.content;toast('Pulled '+r.body.file);refresh()}
+  else toast(r.body.message||'Error');
+})};
+$('saveCfg').onclick=function(){if(needTok())return;var body={importDir:$('cImport').value,inboxDir:$('cInbox').value,prefix:$('cPrefix').value,spokenWord:$('cSpoken').value,sessionLabel:$('cSession').value};
+  api('/api/v1/config',{method:'POST',headers:hdr(),body:JSON.stringify(body)}).then(function(r){toast(r.status===200?'Saved':(r.body.message||'Error'));refresh()})};
+
+$('tokSave').onclick=function(){var v=$('tokInput').value.trim();if(!v)return;TOKEN=v;try{localStorage.setItem('synth_claude_bridge_token',v)}catch(e){}$('tokbar').style.display='none';toast('Token saved')};
+if(!TOKEN)$('tokbar').style.display='block';
+doctor();refresh();setInterval(refresh,5000);
+</script>
+</body>
+</html>

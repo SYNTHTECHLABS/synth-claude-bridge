@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * claude-bridge — small CLI for the SYNTH.CLAUDE BRIDGE.
+ * Shares config with the server (same CONFIG_DIR). No server needs to be running.
+ *
+ *   claude-bridge notify <EVENT> [message...]   # Claude -> phone (am broadcast <prefix><EVENT>)
+ *   claude-bridge inbox                          # list pending phone -> Claude instructions
+ *   claude-bridge pull                           # print + archive the next instruction (for a Claude session)
+ *   claude-bridge profiles                       # (re)generate Tasker import profiles into the import folder
+ *   claude-bridge doctor                         # quick environment check
+ *
+ * The most important one is `notify DONE`: put it at the end of a Claude task so the phone reacts.
+ */
+const S = require('../src/server.js');
+
+function out(o) { process.stdout.write(JSON.stringify(o, null, 2) + '\n'); }
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+  switch (cmd) {
+    case 'notify': {
+      const event = String(rest[0] || '').toUpperCase();
+      const msg = S.cleanMsg(rest.slice(1).join(' '));
+      if (!S.validEvent(event)) { console.error('Usage: claude-bridge notify <EVENT> [message]   (EVENT = A-Z 0-9 _)'); process.exit(2); }
+      const rec = await S.sendEvent(event, msg);
+      out(rec);
+      process.exit(rec.exitCode === 0 ? 0 : 1);
+      break;
+    }
+    case 'inbox': out(S.listInbox()); break;
+    case 'pull': { const r = S.pullInbox(); out(r); process.exit(r.ok ? 0 : 1); break; }
+    case 'profiles': { const r = S.installProfiles(); out(r); break; }
+    case 'doctor': {
+      const c = S.cfg();
+      const checks = {
+        importDir: c.importDir, inboxDir: c.inboxDir, prefix: c.prefix,
+        profilesInstalled: S.listProfiles().count !== undefined ? S.listProfiles().files.length : 0,
+        inboxPending: S.listInbox().files.length
+      };
+      out({ ok: true, config: c, checks });
+      break;
+    }
+    default:
+      console.error('claude-bridge {notify <EVENT> [msg] | inbox | pull | profiles | doctor}');
+      process.exit(cmd ? 2 : 1);
+  }
+}
+main().catch(e => { console.error('error: ' + e.message); process.exit(1); });

@@ -1,0 +1,12 @@
+{
+  "_comment": "Created by the setup wizard at ~/.config/synth/claude-bridge/config.json (0600). Never commit a real token.",
+  "schema": "synth-claude-bridge-config/1",
+  "port": 4922,
+  "bind": "127.0.0.1",
+  "token": "<generated-at-setup>",
+  "importDir": "/sdcard/Download/SynthOS (Claude Code)/",
+  "inboxDir": "/sdcard/Download/SynthOS (Claude Code)/inbox/",
+  "prefix": "de.synth.claude.",
+  "spokenWord": "fertig",
+  "sessionLabel": "SYNTH-Fold7"
+}

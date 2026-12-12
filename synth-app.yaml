@@ -1,0 +1,19 @@
+schema: 1
+id: claude-bridge
+name: SYNTH.CLAUDE BRIDGE
+version: 0.1.0
+category: ops
+runtime: termux
+standalone: true
+summary: Turnkey link between Android/Tasker and Claude Code (Termux). Claude -> phone via allowlisted `am broadcast` (argv only); phone -> Claude via an inbox folder Claude reads (never auto-run). Generates ready-to-import Tasker profiles wired to your exact prefix/folders. Zero-dependency Node control server.
+web: { bind: 127.0.0.1, default_port: 4922, health_path: /api/v1/health }
+dependencies:
+  node: ">=18"
+  npm_packages: []
+  external:
+    - { name: am, note: "Android activity manager; required for Claude -> phone broadcasts" }
+    - { name: tasker, note: "the user's own third-party app (paid); imports the generated profiles and reacts to broadcasts" }
+    - { name: claude-code, note: "must be installed & authenticated in Termux by the user; this tool only bridges, it does not provide Claude" }
+    - { name: termux-setup-storage, note: "to reach /sdcard for profiles + inbox" }
+permissions: { android_storage: true, root: false }
+release: { status: beta, visibility: private, license: Apache-2.0 }

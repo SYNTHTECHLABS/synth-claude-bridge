@@ -1,0 +1,14 @@
+SYNTH.CLAUDE BRIDGE
+Copyright 2026 SYNTH
+
+This product is part of the SYNTH.UNIVERSE project
+("Build your own mobile infrastructure").
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The control server has no third-party runtime dependencies
+(pure Node.js standard library). It invokes the external system
+program `am` (Android activity manager) to send broadcasts, and
+interoperates with Tasker and Claude Code, which are NOT bundled
+and remain under their own licenses/terms. See THIRD_PARTY_NOTICES.md
+and docs/CLAUDE-TASKER-SETUP.md.
