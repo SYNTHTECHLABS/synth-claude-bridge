@@ -4,7 +4,7 @@ This is the full walkthrough to reproduce the SYNTH setup: your phone reacts whe
 finishes a task, and you can hand tasks from your phone to Claude. Everything runs locally
 on your Android device in Termux.
 
-> **The short version:** Claude runs `claude-bridge notify DONE "fertig"` → an Android
+> **The short version:** Claude runs `claude-bridge notify DONE "done"` → an Android
 > broadcast `de.synth.claude.DONE` → a Tasker profile speaks/flashes. The other way:
 > Tasker writes a text file into an **inbox folder** → your Claude session runs
 > `claude-bridge pull` to read it.
@@ -45,7 +45,7 @@ Change them in **Settings** if you like — but then use *your* values everywher
 On the dashboard, click **"Install / refresh Tasker profiles"** (or run
 `claude-bridge profiles`). This writes these files into your import folder:
 
-- `SYNTH_Claude_DONE.tsk.xml` — on `de.synth.claude.DONE`, speaks your word (default "fertig") + flashes the message.
+- `SYNTH_Claude_DONE.tsk.xml` — on `de.synth.claude.DONE`, speaks your word (default "done") + flashes the message.
 - `SYNTH_Claude_ERROR.tsk.xml` — on `…ERROR`, speaks/flashes.
 - `SYNTH_Claude_PROGRESS.tsk.xml` — on `…PROGRESS`, flashes.
 - `SYNTH_Claude_ASK.tsk.xml` — on `…ASK`, speaks.
@@ -56,9 +56,9 @@ each `.tsk.xml`. Enable the profiles. (Grant Tasker storage access if it asks.)
 ## 4. Claude → phone (the key integration)
 Make Claude tell your phone when it is done. At the **end of a Claude task**, run:
 ```bash
-claude-bridge notify DONE "fertig"
+claude-bridge notify DONE "done"
 ```
-This broadcasts `de.synth.claude.DONE` with `msg=fertig`; your DONE profile reacts.
+This broadcasts `de.synth.claude.DONE` with `msg=done`; your DONE profile reacts.
 
 Other events: `claude-bridge notify ERROR "build failed"`, `… PROGRESS "step 3/5"`,
 `… ASK "need your OK"`. Any custom `A-Z 0-9 _` event works too — just add a matching
@@ -66,7 +66,7 @@ Tasker profile on `de.synth.claude.<EVENT>`.
 
 **Make it automatic:** add that line as the last step of whatever you ask Claude to do, or
 to your own "after task" routine, so you never forget it. (This is exactly the
-"signal fertig after every finished task" convention.)
+"signal done after every finished task" convention.)
 
 ## 5. Phone → Claude (hand a task to Claude)
 Create a small **Tasker** task that writes your instruction as a file into the **inbox
@@ -90,7 +90,7 @@ supervised Claude session. The bridge **never runs the file itself** — you sta
 ## 6. Check it works
 ```bash
 synth-claude-bridge doctor     # node/server/cli/am/config/port
-claude-bridge notify DONE "test"   # phone should speak "fertig" + flash "Task finished: test"
+claude-bridge notify DONE "test"   # phone should speak "done" + flash "Task finished: test"
 ```
 Or use the dashboard: the banner turns green when `am` + shared storage are available, and
 **"Send a test signal"** fires a DONE broadcast.

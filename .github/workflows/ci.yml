@@ -16,3 +16,5 @@ jobs:
         run: for f in scripts/synth-claude-bridge install.sh update.sh uninstall.sh tests/smoke.sh; do bash -n "$f"; done
       - name: Smoke test
         run: bash tests/smoke.sh
+      - name: Setup takes effect without restart
+        run: mkdir -p ~/.cache && bash tests/setup-live.sh

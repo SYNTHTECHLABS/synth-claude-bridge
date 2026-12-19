@@ -1,9 +1,9 @@
 # SYNTH.CLAUDE BRIDGE
 
-> Part of **SYNTH.UNIVERSE** · Status: **BETA** — not yet device-tested; screenshots to follow.
+> Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); the doctor check, signal log and profile listing work. End-to-end with your own Tasker profiles depends on your Tasker setup and is not yet verified for other users. Screenshots to follow.
 
 A turnkey, two-way link between **Android/Tasker** and **Claude Code** running in Termux —
-the "SYNTH-Fold7" setup, packaged so other people can reproduce it. A zero-dependency
+the author's own Tasker setup, packaged so other people can reproduce it. A zero-dependency
 Node control server (loopback + token) sends allowlisted Android broadcasts, reads an
 inbox folder, and **generates ready-to-import Tasker profiles** wired to your exact paths.
 
@@ -12,8 +12,8 @@ bash install.sh && synth-claude-bridge start   # then open http://127.0.0.1:4922
 ```
 
 ## The loop
-- **Claude → phone (outbound):** `claude-bridge notify DONE "fertig"` runs
-  `am broadcast -a de.synth.claude.DONE --es msg "fertig"`. A Tasker profile on that
+- **Claude → phone (outbound):** `claude-bridge notify DONE "done"` runs
+  `am broadcast -a de.synth.claude.DONE --es msg "done"`. A Tasker profile on that
   Intent reacts (speaks the word, flashes the message). Put it at the end of a Claude
   task — this replaces a hardcoded `am broadcast`.
 - **Phone → Claude (inbound):** Tasker drops an instruction file into your **inbox
@@ -48,7 +48,7 @@ folder for one-tap import in Tasker (⋮ → Import):
 
 ## CLI
 ```bash
-claude-bridge notify DONE "fertig"   # Claude -> phone (the key integration)
+claude-bridge notify DONE "done"   # Claude -> phone (the key integration)
 claude-bridge inbox                  # list pending phone -> Claude instructions
 claude-bridge pull                   # print + archive the next instruction
 claude-bridge profiles               # (re)generate Tasker profiles into the import folder

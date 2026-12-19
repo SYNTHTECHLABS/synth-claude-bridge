@@ -3,7 +3,7 @@
 > Part of **SYNTH.UNIVERSE** · Status: **BETA** — not yet device-tested; screenshots to follow.
 
 ## Purpose
-Reproduce the "SYNTH-Fold7" Tasker ↔ Claude Code setup as an installable tool, with the
+Reproduce the author's Tasker ↔ Claude Code setup as an installable tool, with the
 exact paths documented so end users can wire their own phone to their own Claude session.
 
 ## Architecture

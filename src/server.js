@@ -2,7 +2,7 @@
 'use strict';
 /*
  * SYNTH.CLAUDE BRIDGE — a turnkey link between Android/Tasker and Claude Code.
- * Productizes the "SYNTH-Fold7" setup so other people can reproduce it.
+ * Productizes the author's own Tasker setup so other people can reproduce it.
  * Uses src/synth-kit.js (config/token/auth/HTTP/health/status/static). Pure Node, no node_modules.
  *
  * Two directions:
@@ -25,12 +25,12 @@ const path = require('path');
 const { spawn } = require('child_process');
 const kit = require('./synth-kit');
 
-const app = kit.create({ slug: 'claude-bridge', name: 'SYNTH.CLAUDE BRIDGE', version: '0.1.0', defaultPort: 4922, webDir: path.join(__dirname, '..', 'web') });
+const app = kit.create({ slug: 'claude-bridge', name: 'SYNTH.CLAUDE BRIDGE', version: '0.1.1', defaultPort: 4922, webDir: path.join(__dirname, '..', 'web') });
 
 const DEFAULT_IMPORT_DIR = '/sdcard/Download/SynthOS (Claude Code)/';
 const DEFAULT_INBOX_DIR = '/sdcard/Download/SynthOS (Claude Code)/inbox/';
 const DEFAULT_PREFIX = 'de.synth.claude.';
-const DEFAULT_SPOKEN = 'fertig';
+const DEFAULT_SPOKEN = 'done';
 const RING_MAX = 100;
 
 // Opinionated event vocabulary for the generated profiles (end users can still send custom events).
@@ -51,7 +51,7 @@ function cfg() {
     inboxDir: str(c.inboxDir, DEFAULT_INBOX_DIR),
     prefix,
     spokenWord: str(c.spokenWord, DEFAULT_SPOKEN, 60),
-    sessionLabel: str(c.sessionLabel, 'SYNTH-Fold7', 60)
+    sessionLabel: str(c.sessionLabel, 'Claude Code', 60)
   };
 }
 function validConfig(c) {

@@ -20,5 +20,5 @@ ln -sf "$APP_DIR/scripts/synth-$SLUG" "$BIN_DIR/synth-$SLUG"
 ln -sf "$APP_DIR/bin/claude-bridge" "$BIN_DIR/claude-bridge"
 say "installed: $APP_DIR"; say "server CLI: $BIN_DIR/synth-$SLUG"; say "notify CLI: $BIN_DIR/claude-bridge"
 node -e "require('$APP_DIR/src/server.js')" >/dev/null 2>&1 && say "syntax: OK" || { echo "ERROR: syntax"; exit 1; }
-echo " → add 'claude-bridge notify DONE \"fertig\"' to the end of a Claude task to make your phone react"
+echo " → add 'claude-bridge notify DONE \"done\"' to the end of a Claude task to make your phone react"
 if [ "$START" = 1 ]; then "$APP_DIR/scripts/synth-$SLUG" start; else echo " → synth-$SLUG start   (then open the browser for setup)"; fi

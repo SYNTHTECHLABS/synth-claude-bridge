@@ -7,6 +7,6 @@
   "importDir": "/sdcard/Download/SynthOS (Claude Code)/",
   "inboxDir": "/sdcard/Download/SynthOS (Claude Code)/inbox/",
   "prefix": "de.synth.claude.",
-  "spokenWord": "fertig",
-  "sessionLabel": "SYNTH-Fold7"
+  "spokenWord": "done",
+  "sessionLabel": "Claude Code"
 }
