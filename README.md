@@ -1,3 +1,5 @@
+<p align="left"><a href="https://synthtechlabs.github.io/"><img src="docs/logo.png" width="84" alt="SYNTH Tech Labs"></a></p>
+
 # SYNTH.CLAUDE BRIDGE
 
 **Project page:** [synthtechlabs.github.io/projects/claude-bridge](https://synthtechlabs.github.io/projects/claude-bridge/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
