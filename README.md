@@ -1,5 +1,7 @@
 # SYNTH.CLAUDE BRIDGE
 
+**Project page:** [synthtechlabs.github.io/projects/claude-bridge](https://synthtechlabs.github.io/projects/claude-bridge/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+
 > Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); the doctor check, signal log and profile listing work. End-to-end with your own Tasker profiles depends on your Tasker setup and is not yet verified for other users. Screenshots to follow.
 
 A turnkey, two-way link between **Android/Tasker** and **Claude Code** running in Termux —
