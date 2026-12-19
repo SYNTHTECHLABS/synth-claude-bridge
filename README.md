@@ -2,7 +2,7 @@
 
 # SYNTH.CLAUDE BRIDGE
 
-**Project page:** [synthtechlabs.github.io/projects/claude-bridge](https://synthtechlabs.github.io/projects/claude-bridge/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+**Project page:** [synthtechlabs.github.io/projects/claude-bridge](https://synthtechlabs.github.io/projects/claude-bridge/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/) · **Help:** [support](https://synthtechlabs.github.io/support/)
 
 > Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); the doctor check, signal log and profile listing work. End-to-end with your own Tasker profiles depends on your Tasker setup and is not yet verified for other users. Screenshots to follow.
 
@@ -70,3 +70,16 @@ claude-bridge doctor
   consume, setup docs).
 
 See `BLUEPRINT.md`, `SECURITY.md`, `docs/CLAUDE-TASKER-SETUP.md`, `CHANGELOG.md`. Licensed under Apache-2.0.
+
+<!-- credits -->
+## Credits
+
+SYNTH.CLAUDE BRIDGE builds on the work of these projects. Thank you!
+
+- [Tasker](https://tasker.joaoapps.com/) — João Dias (joaomgcd)
+- [Termux](https://termux.dev/) — Termux contributors
+- [Node.js](https://nodejs.org/) — OpenJS Foundation
+- [Claude Code](https://www.anthropic.com/claude-code) — Anthropic
+
+All credits: [synthtechlabs.github.io/credits/](https://synthtechlabs.github.io/credits/). Names and logos belong to their owners; this project is independent and not affiliated with them.
+<!-- /credits -->
