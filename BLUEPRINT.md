@@ -1,6 +1,6 @@
 # BLUEPRINT — SYNTH.CLAUDE BRIDGE
 
-> Part of **SYNTH.UNIVERSE** · Status: **ALPHA** — see the README for what has been tested.
+> Part of **SYNTH.UNIVERSE** · See the README for what has been tested.
 
 ## Purpose
 Reproduce the author's Tasker ↔ Claude Code setup as an installable tool, with the
