@@ -16,4 +16,4 @@ dependencies:
     - { name: claude-code, note: "must be installed & authenticated in Termux by the user; this tool only bridges, it does not provide Claude" }
     - { name: termux-setup-storage, note: "to reach /sdcard for profiles + inbox" }
 permissions: { android_storage: true, root: false }
-release: { status: beta, visibility: private, license: Apache-2.0 }
+release: { status: alpha, visibility: private, license: Apache-2.0 }
